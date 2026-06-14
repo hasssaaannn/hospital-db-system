@@ -1,0 +1,76 @@
+SPECIALITY (speciality_id, speciality_name)
+    PK: speciality_id
+
+WARD (ward_name, speciality_id)
+    PK: ward_name
+    FK: speciality_id -> SPECIALITY(speciality_id)
+
+STAFF (staff_no, name, staff_type)
+    PK: staff_no
+
+BED (bed_no, ward_name, is_occupied)
+    PK: bed_no
+    FK: ward_name -> WARD(ward_name)
+
+NURSE (staff_no, ward_name, role, unit_no)
+    PK: staff_no
+    FK: staff_no -> STAFF(staff_no)
+    FK: ward_name -> WARD(ward_name)
+    FK: unit_no -> CARE_UNIT(unit_no)
+    CONSTRAINT: role IN ('day_sister', 'night_sister', 
+                         'staff_nurse', 'non_registered_nurse')
+
+CARE_UNIT (unit_no, ward_name, charge_nurse_no)
+    PK: unit_no
+    FK: ward_name -> WARD(ward_name)
+    FK: charge_nurse_no -> NURSE(staff_no)
+
+CONSULTANT (staff_no, speciality_id)
+    PK: staff_no
+    FK: staff_no -> STAFF(staff_no)
+    FK: speciality_id -> SPECIALITY(speciality_id)
+
+DOCTOR (staff_no, position, consultant_no, date_joined_team)
+    PK: staff_no
+    FK: staff_no -> STAFF(staff_no)
+    FK: consultant_no -> CONSULTANT(staff_no)
+    CONSTRAINT: position IN ('student', 'junior_houseman', 
+                             'senior_houseman', 'assistant_registrar', 
+                             'registrar')
+
+DOCTOR_PERFORMANCE (perf_id, doctor_staffno, grade, review_date, 
+                    consultant_staffno)
+    PK: perf_id
+    FK: doctor_staffno -> DOCTOR(staff_no)
+    FK: consultant_staffno -> CONSULTANT(staff_no)
+
+COMPLAINT (complaint_id, complaint_name)
+    PK: complaint_id
+
+TREATMENT (treatment_id, treatment_name)
+    PK: treatment_id
+
+PATIENT (patient_no, patient_name, dob, address, date_admitted,
+         ward_name, bed_no, unit_no, doctor_staffno)
+    PK: patient_no
+    FK: ward_name -> WARD(ward_name)
+    FK: bed_no -> BED(bed_no)
+    FK: unit_no -> CARE_UNIT(unit_no)
+    FK: doctor_staffno -> DOCTOR(staff_no)
+
+ADMINISTERS (staff_no, patient_no)
+    PK: (staff_no, patient_no)
+    FK: staff_no -> STAFF(staff_no)
+    FK: patient_no -> PATIENT(patient_no)
+
+PATIENT_COMPLAINT (patient_no, complaint_id, onset_date)
+    PK: (patient_no, complaint_id)
+    FK: patient_no -> PATIENT(patient_no)
+    FK: complaint_id -> COMPLAINT(complaint_id)
+
+PATIENT_TREATMENT (pt_id, patient_no, complaint_id, treatment_id,
+                   doctor_no, treatment_date, treatment_end_date)
+    PK: pt_id
+    FK: (patient_no, complaint_id) → PATIENT_COMPLAINT(patient_no, complaint_id)
+    FK: treatment_id -> TREATMENT(treatment_id)
+    FK: doctor_no -> DOCTOR(staff_no)
